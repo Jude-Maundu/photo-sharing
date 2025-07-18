@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PhotoShare - Event Photography Platform</title>
+    <meta name="description" content="The premier platform for event photographers to share and sell their photos. Upload, manage, and monetize your photography with ease.">
+    
+    <!-- Mobile-first responsive design -->
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+    
+    <!-- Open Graph tags for social media -->
+    <meta property="og:title" content="PhotoShare - Event Photography Platform">
+    <meta property="og:description" content="Upload, share, and sell your event photos with PhotoShare. Professional photography platform with MPesa integration.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="{{ request.build_absolute_uri }}">
+    
+    <!-- Progressive Web App -->
+    <meta name="theme-color" content="#3B82F6">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <!-- Custom CSS -->
+    <style>
+        :root {
+            --primary-color: #3B82F6;
+            --secondary-color: #10B981;
+            --accent-color: #F59E0B;
+            --dark-bg: #1F2937;
+            --light-bg: #F9FAFB;
+        }
+        
+        .gradient-bg {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+        }
+        
+        .card {
+            @apply bg-white rounded-lg shadow-lg p-6 mb-6;
+        }
+        
+        .btn-primary {
+            @apply bg-blue-500 hover:bg-blue-600 text-white font-semibold py-2 px-4 rounded transition-colors;
+        }
+        
+        .btn-secondary {
+            @apply bg-gray-500 hover:bg-gray-600 text-white font-semibold py-2 px-4 rounded transition-colors;
+        }
+        
+        .photo-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 1rem;
+        }
+        
+        @media (max-width: 640px) {
+            .photo-grid {
+                grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <!-- Mobile Navigation -->
+    <nav class="bg-white shadow-lg sticky top-0 z-50">
+        <div class="container mx-auto px-4">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center">
+                    <i class="fas fa-camera text-2xl text-blue-500 mr-2"></i>
+                    <span class="text-xl font-bold text-gray-800">PhotoShare</span>
+                </div>
+                
+                <!-- Mobile menu button -->
+                <button class="md:hidden text-gray-600 hover:text-gray-800" onclick="toggleMobileMenu()">
+                    <i class="fas fa-bars text-xl"></i>
+                </button>
+                
+                <!-- Desktop menu -->
+                <div class="hidden md:flex items-center space-x-4">
+                    <a href="#" class="text-gray-600 hover:text-gray-800" onclick="showSection('home')">Home</a>
+                    <a href="#" class="text-gray-600 hover:text-gray-800" onclick="showSection('photos')">Photos</a>
+                    <a href="#" class="text-gray-600 hover:text-gray-800" onclick="showSection('events')">Events</a>
+                    <a href="#" class="text-gray-600 hover:text-gray-800" onclick="showSection('dashboard')">Dashboard</a>
+                    <button class="btn-primary" onclick="showSection('login')">Login</button>
+                </div>
+            </div>
+            
+            <!-- Mobile menu -->
+            <div id="mobile-menu" class="md:hidden hidden pb-4">
+                <a href="#" class="block py-2 text-gray-600 hover:text-gray-800" onclick="showSection('home')">Home</a>
+                <a href="#" class="block py-2 text-gray-600 hover:text-gray-800" onclick="showSection('photos')">Photos</a>
+                <a href="#" class="block py-2 text-gray-600 hover:text-gray-800" onclick="showSection('events')">Events</a>
+                <a href="#" class="block py-2 text-gray-600 hover:text-gray-800" onclick="showSection('dashboard')">Dashboard</a>
+                <button class="btn-primary mt-2" onclick="showSection('login')">Login</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="container mx-auto px-4 py-8">
+        <!-- Home Section -->
+        <section id="home-section" class="section">
+            <div class="gradient-bg text-white rounded-lg p-8 mb-8">
+                <h1 class="text-4xl font-bold mb-4">Welcome to PhotoShare</h1>
+                <p class="text-xl mb-6">The premier platform for event photographers to share, sell, and manage their photography</p>
+                <div class="flex flex-wrap gap-4">
+                    <button class="bg-white text-blue-500 font-semibold py-3 px-6 rounded-lg hover:bg-gray-100 transition-colors" onclick="showSection('register')">
+                        Get Started
+                    </button>
+                    <button class="border-2 border-white text-white font-semibold py-3 px-6 rounded-lg hover:bg-white hover:text-blue-500 transition-colors" onclick="showSection('photos')">
+                        Browse Photos
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Features -->
+            <div class="grid md:grid-cols-3 gap-6">
+                <div class="card">
+                    <i class="fas fa-camera text-3xl text-blue-500 mb-4"></i>
+                    <h3 class="text-xl font-semibold mb-2">For Photographers</h3>
+                    <p class="text-gray-600">Upload, organize, and sell your event photos with professional watermarking and secure payment processing.</p>
+                </div>
+                <div class="card">
+                    <i class="fas fa-shopping-cart text-3xl text-green-500 mb-4"></i>
+                    <h3 class="text-xl font-semibold mb-2">For Customers</h3>
+                    <p class="text-gray-600">Find and purchase high-quality photos from events. Secure MPesa payments and instant downloads.</p>
+                </div>
+                <div class="card">
+                    <i class="fas fa-crown text-3xl text-yellow-500 mb-4"></i>
+                    <h3 class="text-xl font-semibold mb-2">Premium Features</h3>
+                    <p class="text-gray-600">Advanced editing tools and extra storage for photographers. Affordable monthly subscriptions.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Photos Section -->
+        <section id="photos-section" class="section hidden">
+            <div class="flex flex-wrap justify-between items-center mb-6">
+                <h2 class="text-2xl font-bold text-gray-800">Featured Photos</h2>
+                <div class="flex gap-2">
+                    <input type="text" placeholder="Search photos..." class="px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    <button class="btn-primary">
+                        <i class="fas fa-search"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <div class="photo-grid">
+                <!-- Photo cards will be dynamically loaded here -->
+                <div class="bg-white rounded-lg shadow-lg overflow-hidden">
+                    <div class="h-48 bg-gray-200 flex items-center justify-center">
+                        <i class="fas fa-image text-4xl text-gray-400"></i>
+                    </div>
+                    <div class="p-4">
+                        <h3 class="font-semibold mb-2">Sample Photo</h3>
+                        <p class="text-gray-600 text-sm mb-2">Event: Wedding Ceremony</p>
+                        <div class="flex justify-between items-center">
+                            <span class="text-green-600 font-semibold">KES 500</span>
+                            <button class="btn-primary text-sm">Buy Now</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Events Section -->
+        <section id="events-section" class="section hidden">
+            <div class="flex flex-wrap justify-between items-center mb-6">
+                <h2 class="text-2xl font-bold text-gray-800">Recent Events</h2>
+                <button class="btn-primary" onclick="showModal('create-event')">
+                    <i class="fas fa-plus mr-2"></i>Create Event
+                </button>
+            </div>
+            
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div class="card">
+                    <div class="h-32 bg-gray-200 rounded-lg mb-4 flex items-center justify-center">
+                        <i class="fas fa-calendar text-2xl text-gray-400"></i>
+                    </div>
+                    <h3 class="text-lg font-semibold mb-2">Sample Event</h3>
+                    <p class="text-gray-600 text-sm mb-2">Wedding Ceremony</p>
+                    <p class="text-gray-500 text-sm mb-4">January 15, 2024</p>
+                    <div class="flex justify-between items-center">
+                        <span class="text-sm text-gray-600">25 photos</span>
+                        <button class="btn-primary text-sm">View Photos</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Dashboard Section -->
+        <section id="dashboard-section" class="section hidden">
+            <h2 class="text-2xl font-bold text-gray-800 mb-6">Dashboard</h2>
+            
+            <!-- Stats cards -->
+            <div class="grid md:grid-cols-4 gap-4 mb-8">
+                <div class="card">
+                    <div class="flex items-center">
+                        <i class="fas fa-camera text-2xl text-blue-500 mr-3"></i>
+                        <div>
+                            <p class="text-sm text-gray-600">Total Photos</p>
+                            <p class="text-2xl font-bold">0</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="flex items-center">
+                        <i class="fas fa-shopping-cart text-2xl text-green-500 mr-3"></i>
+                        <div>
+                            <p class="text-sm text-gray-600">Sales</p>
+                            <p class="text-2xl font-bold">KES 0</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="flex items-center">
+                        <i class="fas fa-calendar text-2xl text-yellow-500 mr-3"></i>
+                        <div>
+                            <p class="text-sm text-gray-600">Events</p>
+                            <p class="text-2xl font-bold">0</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="flex items-center">
+                        <i class="fas fa-crown text-2xl text-purple-500 mr-3"></i>
+                        <div>
+                            <p class="text-sm text-gray-600">Subscription</p>
+                            <p class="text-2xl font-bold">Free</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Recent activity -->
+            <div class="card">
+                <h3 class="text-lg font-semibold mb-4">Recent Activity</h3>
+                <div class="space-y-3">
+                    <div class="flex items-center justify-between py-2 border-b">
+                        <div class="flex items-center">
+                            <i class="fas fa-upload text-blue-500 mr-3"></i>
+                            <span class="text-sm">No recent activity</span>
+                        </div>
+                        <span class="text-sm text-gray-500">-</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Login Section -->
+        <section id="login-section" class="section hidden">
+            <div class="max-w-md mx-auto">
+                <div class="card">
+                    <h2 class="text-2xl font-bold text-center mb-6">Login</h2>
+                    <form id="login-form">
+                        <div class="mb-4">
+                            <label class="block text-gray-700 text-sm font-bold mb-2" for="username">
+                                Username
+                            </label>
+                            <input class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline" 
+                                   id="username" type="text" placeholder="Username" required>
+                        </div>
+                        <div class="mb-6">
+                            <label class="block text-gray-700 text-sm font-bold mb-2" for="password">
+                                Password
+                            </label>
+                            <input class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 mb-3 leading-tight focus:outline-none focus:shadow-outline" 
+                                   id="password" type="password" placeholder="Password" required>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <button class="btn-primary w-full" type="submit">
+                                Sign In
+                            </button>
+                        </div>
+                    </form>
+                    <div class="text-center mt-4">
+                        <span class="text-gray-600">Don't have an account? </span>
+                        <a href="#" class="text-blue-500 hover:underline" onclick="showSection('register')">Register here</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Register Section -->
+        <section id="register-section" class="section hidden">
+            <div class="max-w-md mx-auto">
+                <div class="card">
+                    <h2 class="text-2xl font-bold text-center mb-6">Register</h2>
+                    <form id="register-form">
+                        <div class="mb-4">
+                            <label class="block text-gray-700 text-sm font-bold mb-2" for="reg-username">
+                                Username
+                            </label>
+                            <input class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline" 
+                                   id="reg-username" type="text" placeholder="Username" required>
+                        </div>
+                        <div class="mb-4">
+                            <label class="block text-gray-700 text-sm font-bold mb-2" for="reg-email">
+                                Email
+                            </label>
+                            <input class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline" 
+                                   id="reg-email" type="email" placeholder="Email" required>
+                        </div>
+                        <div class="mb-4">
+                            <label class="block text-gray-700 text-sm font-bold mb-2" for="reg-usertype">
+                                User Type
+                            </label>
+                            <select class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline" 
+                                    id="reg-usertype" required>
+                                <option value="">Select user type</option>
+                                <option value="customer">Customer</option>
+                                <option value="photographer">Photographer</option>
+                            </select>
+                        </div>
+                        <div class="mb-4">
+                            <label class="block text-gray-700 text-sm font-bold mb-2" for="reg-phone">
+                                Phone Number
+                            </label>
+                            <input class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline" 
+                                   id="reg-phone" type="tel" placeholder="254712345678" required>
+                        </div>
+                        <div class="mb-4">
+                            <label class="block text-gray-700 text-sm font-bold mb-2" for="reg-password">
+                                Password
+                            </label>
+                            <input class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline" 
+                                   id="reg-password" type="password" placeholder="Password" required>
+                        </div>
+                        <div class="mb-6">
+                            <label class="block text-gray-700 text-sm font-bold mb-2" for="reg-password-confirm">
+                                Confirm Password
+                            </label>
+                            <input class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline" 
+                                   id="reg-password-confirm" type="password" placeholder="Confirm Password" required>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <button class="btn-primary w-full" type="submit">
+                                Register
+                            </button>
+                        </div>
+                    </form>
+                    <div class="text-center mt-4">
+                        <span class="text-gray-600">Already have an account? </span>
+                        <a href="#" class="text-blue-500 hover:underline" onclick="showSection('login')">Login here</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-white py-8 mt-12">
+        <div class="container mx-auto px-4">
+            <div class="grid md:grid-cols-3 gap-8">
+                <div>
+                    <h3 class="text-lg font-semibold mb-4">PhotoShare</h3>
+                    <p class="text-gray-400">The premier platform for event photographers to share and sell their work.</p>
+                </div>
+                <div>
+                    <h3 class="text-lg font-semibold mb-4">Quick Links</h3>
+                    <ul class="space-y-2 text-gray-400">
+                        <li><a href="#" class="hover:text-white">About Us</a></li>
+                        <li><a href="#" class="hover:text-white">How It Works</a></li>
+                        <li><a href="#" class="hover:text-white">Pricing</a></li>
+                        <li><a href="#" class="hover:text-white">Support</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h3 class="text-lg font-semibold mb-4">Contact</h3>
+                    <ul class="space-y-2 text-gray-400">
+                        <li><i class="fas fa-envelope mr-2"></i>support@photoshare.com</li>
+                        <li><i class="fas fa-phone mr-2"></i>+254 700 123 456</li>
+                        <li><i class="fas fa-map-marker-alt mr-2"></i>Nairobi, Kenya</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="border-t border-gray-700 mt-8 pt-8 text-center text-gray-400">
+                <p>&copy; 2024 PhotoShare. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- JavaScript -->
+    <script>
+        // Global variables
+        let currentUser = null;
+        let authToken = null;
+        const API_BASE = '/api';
+
+        // Utility functions
+        function showSection(sectionName) {
+            // Hide all sections
+            document.querySelectorAll('.section').forEach(section => {
+                section.classList.add('hidden');
+            });
+            
+            // Show selected section
+            document.getElementById(sectionName + '-section').classList.remove('hidden');
+            
+            // Close mobile menu if open
+            document.getElementById('mobile-menu').classList.add('hidden');
+        }
+
+        function toggleMobileMenu() {
+            const mobileMenu = document.getElementById('mobile-menu');
+            mobileMenu.classList.toggle('hidden');
+        }
+
+        function showModal(modalId) {
+            // Modal functionality to be implemented
+            console.log('Show modal:', modalId);
+        }
+
+        function showNotification(message, type = 'info') {
+            // Create notification element
+            const notification = document.createElement('div');
+            notification.className = `fixed top-4 right-4 z-50 p-4 rounded-lg shadow-lg max-w-sm ${
+                type === 'success' ? 'bg-green-500' : 
+                type === 'error' ? 'bg-red-500' : 
+                'bg-blue-500'
+            } text-white`;
+            notification.textContent = message;
+            
+            document.body.appendChild(notification);
+            
+            // Auto-remove after 5 seconds
+            setTimeout(() => {
+                notification.remove();
+            }, 5000);
+        }
+
+        // API functions
+        async function apiRequest(method, endpoint, data = null) {
+            const options = {
+                method: method,
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': getCookie('csrftoken')
+                }
+            };
+
+            if (authToken) {
+                options.headers['Authorization'] = `Token ${authToken}`;
+            }
+
+            if (data) {
+                options.body = JSON.stringify(data);
+            }
+
+            try {
+                const response = await fetch(API_BASE + endpoint, options);
+                const result = await response.json();
+                
+                if (!response.ok) {
+                    throw new Error(result.detail || result.error || 'Request failed');
+                }
+                
+                return result;
+            } catch (error) {
+                console.error('API Error:', error);
+                throw error;
+            }
+        }
+
+        function getCookie(name) {
+            let cookieValue = null;
+            if (document.cookie && document.cookie !== '') {
+                const cookies = document.cookie.split(';');
+                for (let i = 0; i < cookies.length; i++) {
+                    const cookie = cookies[i].trim();
+                    if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                        break;
+                    }
+                }
+            }
+            return cookieValue;
+        }
+
+        // Form handlers
+        document.getElementById('login-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            
+            try {
+                const result = await apiRequest('POST', '/auth/login/', {
+                    username: username,
+                    password: password
+                });
+                
+                authToken = result.token;
+                currentUser = result.user;
+                localStorage.setItem('authToken', authToken);
+                localStorage.setItem('currentUser', JSON.stringify(currentUser));
+                
+                showNotification('Login successful!', 'success');
+                showSection('dashboard');
+                updateUI();
+                
+            } catch (error) {
+                showNotification(error.message, 'error');
+            }
+        });
+
+        document.getElementById('register-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const username = document.getElementById('reg-username').value;
+            const email = document.getElementById('reg-email').value;
+            const userType = document.getElementById('reg-usertype').value;
+            const phone = document.getElementById('reg-phone').value;
+            const password = document.getElementById('reg-password').value;
+            const passwordConfirm = document.getElementById('reg-password-confirm').value;
+            
+            if (password !== passwordConfirm) {
+                showNotification('Passwords do not match', 'error');
+                return;
+            }
+            
+            try {
+                const result = await apiRequest('POST', '/auth/register/', {
+                    username: username,
+                    email: email,
+                    user_type: userType,
+                    phone_number: phone,
+                    password: password,
+                    password_confirm: passwordConfirm
+                });
+                
+                authToken = result.token;
+                currentUser = result.user;
+                localStorage.setItem('authToken', authToken);
+                localStorage.setItem('currentUser', JSON.stringify(currentUser));
+                
+                showNotification('Registration successful!', 'success');
+                showSection('dashboard');
+                updateUI();
+                
+            } catch (error) {
+                showNotification(error.message, 'error');
+            }
+        });
+
+        // Update UI based on authentication status
+        function updateUI() {
+            // Update navigation and content based on user authentication
+            // This would be expanded to show/hide elements based on user type
+        }
+
+        // Initialize app
+        document.addEventListener('DOMContentLoaded', function() {
+            // Check for stored authentication
+            const storedToken = localStorage.getItem('authToken');
+            const storedUser = localStorage.getItem('currentUser');
+            
+            if (storedToken && storedUser) {
+                authToken = storedToken;
+                currentUser = JSON.parse(storedUser);
+                updateUI();
+            }
+            
+            // Show home section by default
+            showSection('home');
+        });
+    </script>
+</body>
+</html>
